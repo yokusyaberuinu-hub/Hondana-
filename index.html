@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>わたしの本棚</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="本棚"><meta name="theme-color" content="#2447c7">
+<style>
+:root{color-scheme:light;--hot:#ffcf33;--bg:#fff;--ink:#14172b;--sub:#5a5f78;--line:#dcdfeb;--soft:#eff1fb;--wall:#2447c7;--link:#2447c7;--star:#b26a00;--err:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1222;--ink:#f1f2fa;--sub:#a9aec8;--line:#2c3152;--soft:#1b2040;--wall:#1c2f7d;--link:#9db2ff;--star:#ffcf33;--err:#ff9d90}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1222;--ink:#f1f2fa;--sub:#a9aec8;--line:#2c3152;--soft:#1b2040;--wall:#1c2f7d;--link:#9db2ff;--star:#ffcf33;--err:#ff9d90}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 -apple-system,"Hiragino Sans",sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
+.in{max-width:1080px;margin:auto;padding:0 max(16px,4vw)}
+h1,h2,p{margin:0}h2{font-size:22px;font-weight:900;line-height:1.25}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:0 16px;background:var(--soft);font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.go{background:var(--hot);color:#14172b}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+:focus-visible{outline:3px solid #ff7a59;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.wall{background:var(--wall);color:#fff;padding-top:22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(28px,6vw,40px);font-weight:900;line-height:1.1}
+#sum{margin-top:6px;min-height:25px}
+.shelf{display:flex;align-items:flex-end;gap:4px;height:236px;overflow-x:auto;padding:16px max(16px,calc((100vw - 1080px)/2 + 4vw)) 0}
+.sp{flex:none;min-height:0;padding:12px 0 10px;border-radius:3px 3px 0 0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:flex-start;font-size:14px;line-height:1.15;overflow:hidden;box-shadow:inset -5px 0 0 #0002,inset 3px 0 0 #fff3}
+.sp span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-height:100%}
+.sp.want{background:none!important;color:#fff!important;border:2px dashed #ffffffa0;border-bottom:0;box-shadow:none}
+.sp.now{margin-bottom:0;position:relative;border-top:10px solid #ff5a3c}
+.plank{height:16px;background:#fff;box-shadow:inset 0 -5px 0 #c9d2f4}
+.hello{align-self:center;max-width:330px;padding-left:12px}.hello b{font-size:19px;font-weight:900}.hello p{margin:4px 0 12px}
+</style>
+<p id="tip" hidden style="background:#ffcf33;color:#14172b;padding:12px max(16px,4vw);font-size:15px"><b>先にホーム画面へ追加してください。</b>共有ボタンから「ホーム画面に追加」を選び、できたアイコンから開いて使います。ここで入れた記録は、アイコン側に引き継がれないことがあります。</p>
+<header class="wall">
+ <div class="in"><div class="top"><h1>わたしの本棚</h1><button class="go" id="add" disabled>本を追加</button></div><p id="sum" role="status">読み込んでいます…</p></div>
+ <div class="shelf" id="shelf" aria-label="本棚"></div><div class="plank"></div>
+</header>
+
+<style>
+section{padding-top:30px}
+#now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.rd{background:var(--soft);border-radius:12px;padding:16px;display:grid;gap:10px}
+.rd b{font-size:18px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}.rd small,.bk small{color:var(--sub);font-size:14px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--link)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+</style>
+<main class="in">
+<section id="nowS" hidden><h2>いま読んでいる本</h2><div id="now"></div></section>
+
+<style>
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;margin-top:12px;align-items:end}
+@media(max-width:620px){.st{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:60px;font-weight:900;line-height:1}.big small{font-size:18px;margin-left:4px}
+.mo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:150px}
+.mo div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;color:var(--sub)}
+.mo i{display:block;background:var(--link);border-radius:3px 3px 0 0;min-height:2px}.mo b{color:var(--ink)}
+.sq{width:44px;padding:0}
+</style>
+<section><div class="row"><h2 id="yT"></h2><div class="row"><button class="sq" id="yP" aria-label="前の年">←</button><button class="sq" id="yN" aria-label="次の年">→</button></div></div>
+<div class="st"><div><p class="big"><span id="yC">0</span><small>冊読了</small></p><p id="yG" style="margin:10px 0 6px"></p><div class="bar"><i id="yB" style="width:0"></i></div>
+<div class="row" style="margin-top:10px"><span>年間目標</span><span class="row"><button class="sq" id="gM" aria-label="目標を1冊減らす">−</button><b id="gV">12冊</b><button class="sq" id="gP" aria-label="目標を1冊増やす">＋</button></span></div></div>
+<div class="mo" id="mo" role="img"></div></div></section>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}.tabs button{flex:none;padding:0 14px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.find{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px}
+.bk{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:14px 0;align-items:start;font-weight:500}
+.bk>i{align-self:stretch;border-radius:2px}.bk b{display:block;line-height:1.35;overflow-wrap:anywhere}.bk small{display:block}
+.bk p{margin-top:6px;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.bk .r{text-align:right;font-size:14px;white-space:nowrap}.star{color:var(--star)}
+#none{padding:28px 0;color:var(--sub)}
+</style>
+<section><h2>すべての記録</h2>
+<div class="tabs" id="tabs"></div>
+<div class="find"><input id="q" type="search" placeholder="書名・著者・メモを検索" aria-label="検索"><select id="so" aria-label="並び順"><option value="new">新しい順</option><option value="rate">評価順</option><option value="title">書名順</option></select></div>
+<div id="list"></div><p id="none" hidden></p></section>
+<section style="padding-bottom:90px"><h2>バックアップ</h2>
+<p style="margin:8px 0 12px">記録はこのiPhoneの中だけに保存されています。機種変更や故障に備えて、ときどきファイルに書き出してください。</p>
+<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button id="bO">書き出す</button><button id="bI">読み込む</button></div>
+<p id="bL" style="margin-top:10px;font-size:14px;color:var(--sub)"></p><input id="bF" type="file" accept=".json,application/json" hidden></section>
+</main>
+
+<style>
+dialog{width:min(520px,calc(100vw - 20px));max-height:92vh;max-height:92dvh;border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#080a18a8}
+form{display:grid;gap:14px;margin-top:14px}label,.f{display:grid;gap:4px;font-size:14px;font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{padding:0 4px}.seg [aria-pressed=true]{background:var(--wall);color:#fff}
+#rate{display:flex}#rate button{background:none;font-size:28px;width:48px;padding:0;color:var(--sub)}#rate .on{color:var(--star)}
+.err{color:var(--err);font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;min-height:52px}
+#toast button{background:var(--hot);color:#14172b}
+dialog:not([open]){display:none}dialog.old{position:fixed;z-index:9;left:0;right:0;top:4vh;margin:auto;box-shadow:0 0 0 200vmax #080a18a8}#toast{z-index:10}
+</style>
+<dialog id="ed" aria-labelledby="edT"><h2 id="edT"></h2><form id="ef" novalidate>
+<label>書名<input id="fT" maxlength="200" autocomplete="off"></label>
+<label>著者<input id="fA" maxlength="120" autocomplete="off"></label>
+<div class="f"><span>状態</span><div class="seg" id="seg"></div></div>
+<div class="two"><label>総ページ数<input id="fP" type="number" inputmode="numeric" min="0"></label><label id="lC">いまのページ<input id="fC" type="number" inputmode="numeric" min="0"></label></div>
+<div class="two" id="dates"><label>読み始めた日<input id="fS" type="date"></label><label id="lE">読み終えた日<input id="fE" type="date"></label></div>
+<div class="f" id="rW"><span>評価</span><div id="rate"></div></div>
+<label>感想メモ<textarea id="fM" rows="4" maxlength="5000"></textarea></label>
+<p class="err" id="eE" role="alert"></p>
+<div class="row"><button type="button" id="del">削除</button><span class="row"><button type="button" id="eX">やめる</button><button class="go" id="eS">保存</button></span></div>
+</form></dialog>
+<dialog id="pg" aria-labelledby="pgT"><h2 id="pgT"></h2><form id="pf" novalidate><label><span id="pL"></span><input id="pC" type="number" inputmode="numeric" min="0"></label><p class="err" id="pE" role="alert"></p>
+<button class="go">ここまで読んだ</button><button type="button" id="pD">読み終えた</button><button type="button" id="pX">やめる</button></form></dialog>
+<div id="toast" role="status" hidden><span id="tM"></span><button id="tU">元に戻す</button></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+num=v=>Math.max(0,Math.floor(Number(v)||0)),
+today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+ST={want:'読みたい',now:'読書中',done:'読了'},
+C=[['#ffcf33','#14172b'],['#ffffff','#14172b'],['#ff8fb1','#14172b'],['#ff6a45','#14172b'],['#8fe0ff','#14172b'],['#14172b','#ffffff'],['#c9b6ff','#14172b']],
+hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,7),
+day=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s.replace(/-0?/g,'/'):'';
+let db=null,base='',books=[],goal=12,loaded=false,year=new Date().getFullYear(),tab='all',cur=null,st='want',rt=0,pid=null,undo=null,tt,chain=Promise.resolve();
+const write=f=>{const p=chain.then(f);chain=p.catch(()=>{});return p};
+const ref=id=>db.doc(base+'/'+id);
+const toast=(m,u)=>{undo=u||null;$('tM').textContent=m;$('tU').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:3500)};
+const stamp=b=>(b.status==='done'?b.end:b.status==='now'?b.start:'')||'';
+const pct=b=>num(b.pages)?Math.min(100,Math.round(num(b.cur)/num(b.pages)*100)):0;
+const col=b=>C[hash(b.id)%C.length];
+
+function draw(){
+ const n={all:books.length,want:0,now:0,done:0};books.forEach(b=>n[b.status]++);
+ if(loaded)$('sum').textContent=books.length?`${n.done}冊読了、${n.now}冊読書中、${n.want}冊がこれから`:'';
+ const ord={now:0,done:1,want:2},sh=[...books].sort((a,b)=>ord[a.status]-ord[b.status]||stamp(b).localeCompare(stamp(a))||b.at-a.at).slice(0,120);
+ $('shelf').innerHTML=sh.length?sh.map(b=>{const h=hash(b.id),c=col(b);return `<button class="sp ${b.status}" data-ed="${esc(b.id)}" aria-label="${esc(b.title)}（${ST[b.status]}）" style="background:${c[0]};color:${c[1]};height:${165+h%50}px;width:${Math.round(Math.min(68,Math.max(34,26+(num(b.pages)||250)/14)))}px"><span>${esc(b.title)}</span></button>`}).join('')
+ :loaded?`<div class="sp want" style="height:190px;width:44px"></div><div class="sp want" style="height:168px;width:36px"></div><div class="hello"><b>まだ1冊も並んでいません</b><p>読み終えた本でも、気になる本でも。登録すると背表紙がここに並びます。</p><button class="go" data-new>最初の1冊を追加</button></div>`:'';
+ const now=books.filter(b=>b.status==='now');$('nowS').hidden=!now.length;
+ $('now').innerHTML=now.map(b=>`<div class="rd"><div><b>${esc(b.title)}</b><br><small>${esc(b.author)}</small></div>${num(b.pages)?`<div class="bar"><i style="width:${pct(b)}%"></i></div>`:''}<div class="row"><span>${num(b.cur)}${num(b.pages)?' / '+num(b.pages):''}ページ</span><button class="go" data-pg="${esc(b.id)}">ページを記録</button></div></div>`).join('');
+ const ys=books.filter(b=>b.status==='done'&&String(b.end).startsWith(year+'-')),m=Array(12).fill(0);
+ ys.forEach(b=>{const k=+b.end.slice(5,7)-1;if(k>=0&&k<12)m[k]++});
+ const mx=Math.max(1,...m),p=ys.reduce((s,b)=>s+num(b.pages),0),left=goal-ys.length;
+ $('yT').textContent=year+'年の読書';$('yC').textContent=ys.length;$('gV').textContent=goal+'冊';
+ $('yG').textContent=(left>0?`目標まであと${left}冊`:'目標を達成しました')+(p?`、合計${p.toLocaleString()}ページ`:'');
+ $('yB').style.width=Math.min(100,ys.length/goal*100)+'%';$('yN').disabled=year>=new Date().getFullYear();
+ $('mo').setAttribute('aria-label','月別の読了数 '+m.map((v,i)=>`${i+1}月${v}冊`).join('、'));
+ $('mo').innerHTML=m.map((v,i)=>`<div>${v?`<b>${v}</b>`:''}<i style="height:${v/mx*100}px${v?'':';background:var(--line)'}"></i>${i+1}</div>`).join('');
+ $('tabs').innerHTML=Object.entries({all:'すべて',...ST}).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${v} ${n[k]}</button>`).join('');
+ list();
+}
+function list(){
+ const q=$('q').value.trim().toLowerCase(),s=$('so').value;
+ const L=books.filter(b=>(tab==='all'||b.status===tab)&&(!q||[b.title,b.author,b.memo].join(' ').toLowerCase().includes(q)))
+ .sort((a,b)=>s==='title'?String(a.title).localeCompare(b.title,'ja'):(s==='rate'?num(b.rate)-num(a.rate):0)||(stamp(b)||'0').localeCompare(stamp(a)||'0')||b.at-a.at);
+ $('list').innerHTML=L.map(b=>`<button class="bk" data-ed="${esc(b.id)}"><i style="background:${col(b)[0]};box-shadow:inset 0 0 0 1px #8885"></i><span><b>${esc(b.title)}</b><small>${esc(b.author)}</small>${b.memo?`<p>${esc(b.memo)}</p>`:''}</span><span class="r">${ST[b.status]}${b.status==='done'&&num(b.rate)?`<br><span class="star" aria-label="評価${num(b.rate)}">${'★'.repeat(Math.min(5,num(b.rate)))}</span>`:''}${b.status==='done'&&day(b.end)?`<br><small>${day(b.end)}</small>`:''}</span></button>`).join('');
+ $('none').hidden=!!L.length||!loaded;$('none').textContent=books.length?'条件に合う本がありません。':'追加した本の記録がここに並びます。';
+}
+function form(){
+ $('seg').innerHTML=Object.entries(ST).map(([k,v])=>`<button type="button" data-st="${k}" aria-pressed="${st===k}">${v}</button>`).join('');
+ $('rate').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" class="${i<=rt?'on':''}" aria-label="評価${i}" aria-pressed="${i===rt}">${i<=rt?'★':'☆'}</button>`).join('');
+ $('lC').hidden=st!=='now';$('dates').hidden=st==='want';$('lE').hidden=$('rW').hidden=st!=='done';
+}
+const F={fT:'title',fA:'author',fP:'pages',fC:'cur',fS:'start',fE:'end',fM:'memo'};
+function edit(b){
+ cur=b?b.id:null;st=b?b.status:'want';rt=b?num(b.rate):0;
+ for(const i in F)$(i).value=b?(b[F[i]]||''):'';
+ $('edT').textContent=b?'記録を編集':'本を追加';$('del').hidden=!b;$('eE').textContent='';form();$('ed').showModal();
+}
+async function save(b){const {id,...d}=b;await write(()=>ref(id).set(d))}
+$('ef').onsubmit=async e=>{e.preventDefault();
+ const t=$('fT').value.trim(),P=num($('fP').value),c=num($('fC').value),s=$('fS').value,en=$('fE').value;
+ const er=!t?'書名を入力してください。':st==='now'&&P&&c>P?'いまのページが総ページ数を超えています。':st==='done'&&s&&en&&en<s?'読み終えた日が、読み始めた日より前になっています。':'';
+ $('eE').textContent=er;if(er)return;
+ const o=books.find(b=>b.id===cur);
+ const b={id:cur||'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),title:t,author:$('fA').value.trim(),status:st,pages:P,cur:st==='done'?P:c,start:s||(st==='now'?today():''),end:st==='done'?en||today():en,rate:rt,memo:$('fM').value.trim(),at:o?o.at:Date.now()};
+ $('eS').disabled=true;
+ try{await save(b);$('ed').close();toast(o?'保存しました':'本棚に追加しました')}catch(x){$('eE').textContent='保存できませんでした。iPhoneの空き容量を確認してください。'}
+ $('eS').disabled=false};
+$('del').onclick=async()=>{const b=books.find(x=>x.id===cur);if(!b)return;
+ try{await write(()=>ref(b.id).delete());$('ed').close();toast('削除しました',()=>save(b))}catch(x){$('eE').textContent='削除できませんでした。もう一度お試しください。'}};
+$('eX').onclick=()=>$('ed').close();$('pX').onclick=()=>$('pg').close();
+function page(b){pid=b.id;$('pgT').textContent=b.title;$('pL').textContent='いまのページ'+(num(b.pages)?`（全${num(b.pages)}ページ）`:'');$('pC').value=num(b.cur)||'';$('pE').textContent='';$('pg').showModal()}
+$('pf').onsubmit=async e=>{e.preventDefault();const b=books.find(x=>x.id===pid);if(!b)return;const c=num($('pC').value);
+ if(num(b.pages)&&c>num(b.pages)){$('pE').textContent='総ページ数を超えています。';return}
+ try{await write(()=>ref(b.id).update({cur:c}));$('pg').close();toast('記録しました')}catch(x){$('pE').textContent='保存できませんでした。もう一度お試しください。'}};
+$('pD').onclick=()=>{const b=books.find(x=>x.id===pid);if(!b)return;$('pg').close();edit({...b,status:'done',end:today()})};
+$('tU').onclick=async()=>{const u=undo;$('toast').hidden=true;try{await u?.()}catch(x){toast('元に戻せませんでした')}};
+$('add').onclick=()=>edit();
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ed],[data-new],[data-pg],[data-tab],[data-st],[data-r]');if(!t)return;const d=t.dataset,f=i=>books.find(b=>b.id===i);
+ if('new' in d)edit();else if(d.ed){const b=f(d.ed);b&&edit(b)}else if(d.pg){const b=f(d.pg);b&&page(b)}
+ else if(d.tab){tab=d.tab;draw()}else if(d.st){st=d.st;form()}else if(d.r){rt=rt===+d.r?0:+d.r;form()}});
+$('q').oninput=$('so').onchange=list;
+$('yP').onclick=()=>{year--;draw()};$('yN').onclick=()=>{year++;draw()};
+const setG=async v=>{if(!loaded||!db||v<1||v>999)return;const o=goal;goal=v;draw();try{await write(()=>ref('goal').set({kind:'goal',n:v}))}catch(x){goal=o;draw();toast('目標を保存できませんでした')}};
+$('gM').onclick=()=>setG(goal-1);$('gP').onclick=()=>setG(goal+1);
+
+
+// 保存先：このブラウザの localStorage
+const KEY='hondana.v1';let D={},cb=()=>{};
+const put=n=>{localStorage.setItem(KEY,JSON.stringify(n));D=n;cb()};
+db={doc:p=>{const i=p.split('/').pop();return{set:async d=>put({...D,[i]:d}),update:async d=>put({...D,[i]:{...D[i],...d}}),delete:async()=>{const n={...D};delete n[i];put(n)}}}};
+cb=()=>{if(D.goal)goal=Math.max(1,num(D.goal.n));
+ books=Object.entries(D).filter(([i,b])=>i!=='goal'&&b&&ST[b.status]).map(([id,b])=>({...b,id,at:Number(b.at)||0}));loaded=true;draw()};
+const last=()=>{let t='';try{t=localStorage.getItem(KEY+'.backup')||''}catch(e){}$('bL').textContent=t?'前回の書き出し：'+day(t):'まだ書き出していません。'};
+const done=()=>{try{localStorage.setItem(KEY+'.backup',today())}catch(e){}last();toast('書き出しました')};
+$('bO').onclick=async()=>{const f=new File([JSON.stringify({app:'hondana',v:1,data:D},null,1)],'hondana-backup-'+today()+'.json',{type:'application/json'});
+ try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return done()}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);done()};
+$('bI').onclick=()=>$('bF').click();
+$('bF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text());if(j.app!=='hondana'||!j.data)throw 0;const n={},T=v=>typeof v==='string'?v:'';let c=0;
+  for(const [i,b] of Object.entries(j.data)){if(i==='goal'){n.goal={kind:'goal',n:Math.max(1,num(b?.n))};continue}
+   if(!/^b[a-z0-9]+$/.test(i)||!b||!ST[b.status]||!T(b.title))continue;c++;
+   n[i]={title:b.title,author:T(b.author),status:b.status,pages:num(b.pages),cur:num(b.cur),start:T(b.start),end:T(b.end),rate:Math.min(5,num(b.rate)),memo:T(b.memo),at:Number(b.at)||0}}
+  const old=D;put({...D,...n});toast(c+'冊を読み込みました',async()=>put(old))}
+ catch(x){toast('このファイルは読み込めませんでした')}};
+for(const d of [$('ed'),$('pg')])if(!d.showModal){d.classList.add('old');d.showModal=()=>d.setAttribute('open','');d.close=()=>d.removeAttribute('open');Object.defineProperty(d,'open',{get:()=>d.hasAttribute('open')})}
+$('tip').hidden=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+try{D=JSON.parse(localStorage.getItem(KEY)||'{}')||{};$('add').disabled=false;cb()}
+catch(e){$('sum').textContent='記録を読み込めませんでした。プライベートブラウズを切って開き直してください。'}
+last();navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}</script></body></html>
